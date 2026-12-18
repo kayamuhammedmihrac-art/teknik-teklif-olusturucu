@@ -1,0 +1,10 @@
+{
+  "name": "teknik-teklif-olusturucu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bağımlılıksız, tarayıcıda çalışan web sitesi teklif hesaplayıcı",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "python -m http.server 8080"
+  }
+}

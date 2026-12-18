@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teknik Teklif Oluşturucu — Web Sitesi Teklif Hesaplayıcı</title>
+<meta name="description" content="Web sitesi projeleri için paket, ek hizmet ve aciliyet seçerek anında fiyat ve süre teklifi oluşturun.">
+<style>
+  :root {
+    --ana: #0b3a5b;
+    --ana-acik: #145d8f;
+    --vurgu: #f59e0b;
+    --zemin: #f1f5f9;
+    --kart: #ffffff;
+    --cizgi: #dbe3ec;
+    --metin: #17212b;
+    --soluk: #5b6b7c;
+    --basari: #0f766e;
+    --golge: 0 8px 24px rgba(11, 58, 91, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--zemin);
+    color: var(--metin);
+    line-height: 1.5;
+  }
+  .sayfa { max-width: 1180px; margin: 0 auto; padding: 28px 18px 56px; }
+  header.ust {
+    background: linear-gradient(135deg, var(--ana) 0%, var(--ana-acik) 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 26px 28px;
+    margin-bottom: 22px;
+    box-shadow: var(--golge);
+  }
+  header.ust h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.01em; }
+  header.ust p { margin: 0; color: #d7e6f3; max-width: 720px; }
+  .rozetler { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .rozet {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .duzen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 20px;
+    align-items: start;
+  }
+  .kart {
+    background: var(--kart);
+    border: 1px solid var(--cizgi);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: var(--golge);
+  }
+  .kart h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    color: var(--ana);
+  }
+  .kart .ipucu { margin: 0 0 14px; font-size: 13px; color: var(--soluk); }
+  fieldset { border: 0; margin: 0 0 22px; padding: 0; }
+  fieldset:last-of-type { margin-bottom: 0; }
+  legend {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--soluk);
+    margin-bottom: 10px;
+    padding: 0;
+  }
+  .paket-listesi { display: grid; gap: 10px; }
+  .paket-secenek {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1.5px solid var(--cizgi);
+    border-radius: 12px;
+    cursor: pointer;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .paket-secenek:hover { border-color: #b9cadb; }
+  .paket-secenek input[type="radio"] {
+    margin-top: 3px;
+    accent-color: var(--ana-acik);
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+  }
+  .paket-secenek:has(input:checked) {
+    border-color: var(--ana-acik);
+    background: #f3f8fc;
+    box-shadow: 0 0 0 3px rgba(20, 93, 143, 0.12);
+  }
+  .paket-icerik { flex: 1; min-width: 0; }
+  .paket-ust { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .paket-ad { font-weight: 700; color: var(--metin); }
+  .paket-fiyat { font-weight: 700; color: var(--ana); white-space: nowrap; }
+  .paket-aciklama { font-size: 13px; color: var(--soluk); margin-top: 2px; }
+  .paket-meta { font-size: 12px; color: var(--soluk); margin-top: 6px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .sayfa-satiri { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sayac {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--cizgi);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .sayac button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    background: #f8fafc;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ana);
+    cursor: pointer;
+  }
+  .sayac button:hover:not(:disabled) { background: #eaf2f9; }
+  .sayac button:disabled { opacity: .4; cursor: not-allowed; }
+  .sayac input {
+    width: 58px;
+    height: 38px;
+    border: 0;
+    border-left: 1px solid var(--cizgi);
+    border-right: 1px solid var(--cizgi);
+    text-align: center;
+    font: inherit;
+    font-weight: 700;
+    color: var(--metin);
+    -moz-appearance: textfield;
+  }
+  .sayac input::-webkit-outer-spin-button,
+  .sayac input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .sayfa-not { font-size: 12px; color: var(--soluk); margin: 8px 0 0; }
+  .gizli { display: none !important; }
+
+  .hizmet-listesi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .hizmet-secenek {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border: 1.5px solid var(--cizgi);
+    border-radius: 11px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .hizmet-secenek:hover { border-color: #b9cadb; }
+  .hizmet-secenek input {
+    margin-top: 2px;
+    accent-color: var(--ana-acik);
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+  }
+  .hizmet-secenek:has(input:checked) { border-color: var(--ana-acik); background: #f3f8fc; }
+  .hizmet-ad { font-size: 13.5px; font-weight: 600; display: block; }
+  .hizmet-fiyat { font-size: 12px; color: var(--soluk); }
+
+  .aciliyet-listesi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .aciliyet-secenek {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 13px;
+    border: 1.5px solid var(--cizgi);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .aciliyet-secenek:has(input:checked) { border-color: var(--ana-acik); background: #f3f8fc; }
+  .aciliyet-secenek input { margin-top: 3px; accent-color: var(--ana-acik); width: 16px; height: 16px; }
+  .aciliyet-ad { display: block; font-weight: 600; font-size: 14px; }
+  .aciliyet-not { display: block; font-size: 12px; color: var(--soluk); }
+
+  .musteri-alani label { display: block; font-size: 13px; color: var(--soluk); margin-bottom: 5px; }
+  .musteri-alani input {
+    width: 100%;
+    max-width: 420px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--cizgi);
+    border-radius: 10px;
+    font: inherit;
+  }
+  .musteri-alani input:focus { outline: 2px solid rgba(20, 93, 143, 0.35); border-color: var(--ana-acik); }
+
+  .ozet { position: sticky; top: 18px; }
+  .ozet-baslik { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .ozet-teklif-no { font-size: 12px; color: var(--soluk); }
+  .kalemler { list-style: none; margin: 14px 0 0; padding: 0; }
+  .kalemler li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--cizgi);
+    font-size: 13.5px;
+  }
+  .kalemler li span:first-child { color: var(--metin); }
+  .kalemler li span:last-child { font-weight: 600; white-space: nowrap; }
+  .kalemler li.alt-kalem { color: var(--soluk); }
+  .kalemler li.alt-kalem span:last-child { font-weight: 500; }
+  .toplamlar { margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--ana); }
+  .toplam-satir { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; color: var(--soluk); }
+  .toplam-satir strong { color: var(--metin); }
+  .genel-toplam { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--cizgi); }
+  .genel-toplam span { font-weight: 700; color: var(--ana); }
+  .genel-toplam strong { font-size: 25px; color: var(--ana); letter-spacing: -0.02em; }
+  .sure-kutusu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    border: 1px solid #b7e4d2;
+    color: #065f46;
+    font-size: 14px;
+  }
+  .sure-kutusu strong { font-size: 16px; }
+  .revizyon-notu { margin: 10px 0 0; font-size: 12.5px; color: var(--soluk); }
+  .butonlar { display: grid; gap: 9px; margin-top: 16px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 11px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: background .15s, border-color .15s, transform .05s;
+    text-decoration: none;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-ana { background: var(--ana); color: #fff; }
+  .btn-ana:hover { background: var(--ana-acik); }
+  .btn-yan { background: #fff; color: var(--ana); border-color: var(--cizgi); }
+  .btn-yan:hover { border-color: var(--ana-acik); background: #f6fafd; }
+  .btn-yan:disabled { opacity: .8; }
+  .alt-not { margin: 12px 0 0; font-size: 12px; color: var(--soluk); }
+
+  footer.alt { margin-top: 24px; text-align: center; color: var(--soluk); font-size: 12.5px; }
+
+  @media (max-width: 940px) {
+    .duzen { grid-template-columns: 1fr; }
+    .ozet { position: static; }
+  }
+  @media (max-width: 600px) {
+    .sayfa { padding: 16px 12px 40px; }
+    header.ust { padding: 20px 18px; }
+    .kart { padding: 16px; }
+    .hizmet-listesi, .aciliyet-listesi { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; }
+    header.ust, .form-kart, footer.alt, .butonlar { display: none !important; }
+    .duzen { display: block; }
+    .kart { box-shadow: none; border-color: #999; }
+    .ozet { position: static; }
+  }
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust">
+    <h1>Teknik Teklif Oluşturucu</h1>
+    <p>Web sitesi projeleri için paket, sayfa sayısı, ek hizmet ve teslim hızını seçin; fiyat, KDV ve tahmini süre anında hesaplansın. Bağımlılıksız tek HTML dosyası.</p>
+    <div class="rozetler">
+      <span class="rozet">Bağımlılık yok</span>
+      <span class="rozet">Anında hesaplama</span>
+      <span class="rozet">Kopyalanabilir teklif metni</span>
+      <span class="rozet">Yazdırmaya uygun</span>
+    </div>
+  </header>
+
+  <main class="duzen">
+    <form id="teklifFormu" class="kart form-kart" novalidate>
+      <h2>Proje bilgileri</h2>
+      <p class="ipucu">Fiyatlar TL cinsindendir, KDV hariçtir ve sayfa altında hesaplanır. Bu araç portfolyo amaçlı bir örnektir.</p>
+
+      <fieldset>
+        <legend>1. Paket türü</legend>
+        <div class="paket-listesi" id="paketListesi"></div>
+      </fieldset>
+
+      <fieldset id="sayfaAlani">
+        <legend>2. Sayfa sayısı</legend>
+        <div class="sayfa-satiri">
+          <div class="sayac">
+            <button type="button" id="sayfaAzalt" aria-label="Sayfa sayısını azalt">−</button>
+            <input type="number" id="sayfaSayisi" min="1" max="50" step="1" value="5" inputmode="numeric" aria-label="Sayfa sayısı">
+            <button type="button" id="sayfaArtir" aria-label="Sayfa sayısını artır">+</button>
+          </div>
+          <span id="sayfaDahilNot" class="hizmet-fiyat"></span>
+        </div>
+        <p class="sayfa-not" id="sayfaNot"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Ek hizmetler</legend>
+        <div class="hizmet-listesi" id="hizmetListesi"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>4. Teslim hızı</legend>
+        <div class="aciliyet-listesi" id="aciliyetListesi"></div>
+      </fieldset>
+
+      <fieldset class="musteri-alani">
+        <legend>5. Müşteri adı (isteğe bağlı)</legend>
+        <label for="musteriAdi">Teklif metninde hitap için kullanılır</label>
+        <input type="text" id="musteriAdi" placeholder="Örn. Ayşe Hanım" maxlength="60" autocomplete="off">
+      </fieldset>
+    </form>
+
+    <aside class="kart ozet" aria-live="polite">
+      <div class="ozet-baslik">
+        <h2>Teklif özeti</h2>
+        <span class="ozet-teklif-no" id="teklifNo"></span>
+      </div>
+      <div id="ozetIcerik">
+        <ul class="kalemler" id="kalemler"></ul>
+        <div class="toplamlar">
+          <div class="toplam-satir"><span>Ara toplam</span><strong id="araToplam">—</strong></div>
+          <div class="toplam-satir"><span>KDV (%20)</span><strong id="kdv">—</strong></div>
+        </div>
+        <div class="genel-toplam"><span>Genel toplam</span><strong id="genelToplam">—</strong></div>
+        <div class="sure-kutusu">
+          <span aria-hidden="true">⏱</span>
+          <span>Tahmini teslim: <strong id="tahminiSure">—</strong></span>
+        </div>
+        <p class="revizyon-notu" id="revizyonNotu"></p>
+      </div>
+      <div class="butonlar">
+        <button type="button" class="btn btn-ana" id="metinKopyala">Teklif metnini kopyala</button>
+        <button type="button" class="btn btn-yan" id="yazdir">Teklifi yazdır / PDF</button>
+      </div>
+      <p class="alt-not">Bu hesaplayıcı örnek fiyat listesi kullanır; gerçek teklifler kapsam görüşmesine göre belirlenmelidir.</p>
+    </aside>
+  </main>
+
+  <footer class="alt">
+    Teknik Teklif Oluşturucu — bağımlılıksız HTML/CSS/JS · Hesaplama mantığı Node.js testleriyle doğrulanmıştır.
+  </footer>
+</div>
+
+<script src="hesaplama.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var TH = window.TeklifHesaplama;
+  var form = document.getElementById("teklifFormu");
+  var paketListesi = document.getElementById("paketListesi");
+  var hizmetListesi = document.getElementById("hizmetListesi");
+  var aciliyetListesi = document.getElementById("aciliyetListesi");
+  var sayfaAlani = document.getElementById("sayfaAlani");
+  var sayfaGirdi = document.getElementById("sayfaSayisi");
+  var sayfaNot = document.getElementById("sayfaNot");
+  var sayfaDahilNot = document.getElementById("sayfaDahilNot");
+  var sayfaAzalt = document.getElementById("sayfaAzalt");
+  var sayfaArtir = document.getElementById("sayfaArtir");
+  var musteriGirdi = document.getElementById("musteriAdi");
+  var kalemler = document.getElementById("kalemler");
+  var araToplamEl = document.getElementById("araToplam");
+  var kdvEl = document.getElementById("kdv");
+  var genelToplamEl = document.getElementById("genelToplam");
+  var sureEl = document.getElementById("tahminiSure");
+  var revizyonEl = document.getElementById("revizyonNotu");
+  var teklifNoEl = document.getElementById("teklifNo");
+  var kopyalaBtn = document.getElementById("metinKopyala");
+  var yazdirBtn = document.getElementById("yazdir");
+
+  var sonHesap = null;
+
+  function div(attrClass, text) {
+    var d = document.createElement("div");
+    d.className = attrClass;
+    if (text !== undefined) d.textContent = text;
+    return d;
+  }
+
+  function paketKartlariniKur() {
+    Object.keys(TH.PAKETLER).forEach(function (anahtar, sira) {
+      var p = TH.PAKETLER[anahtar];
+      var etiket = document.createElement("label");
+      etiket.className = "paket-secenek";
+
+      var radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "paket";
+      radio.value = anahtar;
+      radio.checked = sira === 0;
+
+      var icerik = div("paket-icerik");
+      var ust = div("paket-ust");
+      ust.appendChild(div("paket-ad", p.ad));
+      ust.appendChild(div("paket-fiyat", TH.paraFormatla(p.tabanFiyat) + "'den başlayan"));
+      icerik.appendChild(ust);
+      icerik.appendChild(div("paket-aciklama", p.aciklama));
+      var meta = div("paket-meta");
+      meta.appendChild(div("", p.dahilSayfa + " sayfa dahil"));
+      meta.appendChild(div("", p.revizyon + " revizyon hakkı"));
+      meta.appendChild(div("", "~" + p.tabanGun + " iş günü"));
+      icerik.appendChild(meta);
+
+      etiket.appendChild(radio);
+      etiket.appendChild(icerik);
+      paketListesi.appendChild(etiket);
+    });
+  }
+
+  function hizmetKartlariniKur() {
+    Object.keys(TH.EK_HIZMETLER).forEach(function (anahtar) {
+      var e = TH.EK_HIZMETLER[anahtar];
+      var etiket = document.createElement("label");
+      etiket.className = "hizmet-secenek";
+      var kutu = document.createElement("input");
+      kutu.type = "checkbox";
+      kutu.name = "ekler";
+      kutu.value = anahtar;
+      var metin = document.createElement("span");
+      metin.appendChild(div("hizmet-ad", e.ad));
+      metin.appendChild(div("hizmet-fiyat", TH.paraFormatla(e.fiyat) + (e.gun > 0 ? " · +" + String(e.gun).replace(".", ",") + " gün" : " · süre etkisi yok")));
+      etiket.appendChild(kutu);
+      etiket.appendChild(metin);
+      hizmetListesi.appendChild(etiket);
+    });
+  }
+
+  function aciliyetKartlariniKur() {
+    Object.keys(TH.ACILIYETLER).forEach(function (anahtar, sira) {
+      var a = TH.ACILIYETLER[anahtar];
+      var etiket = document.createElement("label");
+      etiket.className = "aciliyet-secenek";
+      var radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "aciliyet";
+      radio.value = anahtar;
+      radio.checked = sira === 0;
+      var metin = document.createElement("span");
+      metin.appendChild(div("aciliyet-ad", anahtar === "hizli" ? "Hızlı teslim" : a.ad));
+      metin.appendChild(div("aciliyet-not", anahtar === "hizli" ? "Fiyat +%25, süre ×0,75" : "Standart fiyat ve süre"));
+      etiket.appendChild(radio);
+      etiket.appendChild(metin);
+      aciliyetListesi.appendChild(etiket);
+    });
+  }
+
+  function seciliPaket() {
+    var secili = form.querySelector('input[name="paket"]:checked');
+    return secili ? secili.value : "tanitim";
+  }
+
+  function girdiyiOku() {
+    var ekler = [];
+    form.querySelectorAll('input[name="ekler"]:checked').forEach(function (k) {
+      ekler.push(k.value);
+    });
+    var aciliyet = form.querySelector('input[name="aciliyet"]:checked');
+    return {
+      paket: seciliPaket(),
+      sayfaSayisi: sayfaGirdi.value === "" ? NaN : Number(sayfaGirdi.value),
+      ekler: ekler,
+      aciliyet: aciliyet ? aciliyet.value : "normal"
+    };
+  }
+
+  function teklifNumarasiUret() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var g = String(d.getDate()).padStart(2, "0");
+    return "TEK-" + y + m + g;
+  }
+
+  function sayfaAlaniniGuncelle(paketAnahtari) {
+    var paket = TH.PAKETLER[paketAnahtari];
+    if (paketAnahtari === "tanitim") {
+      sayfaGirdi.value = "1";
+      sayfaGirdi.disabled = true;
+      sayfaAzalt.disabled = true;
+      sayfaArtir.disabled = true;
+      sayfaDahilNot.textContent = "Tek sayfalık paket";
+    } else {
+      sayfaGirdi.disabled = false;
+      if (Number(sayfaGirdi.value) < 1 || !Number.isFinite(Number(sayfaGirdi.value))) {
+        sayfaGirdi.value = String(paket.dahilSayfa);
+      }
+      sayfaDahilNot.textContent = paket.dahilSayfa + " sayfa dahil";
+    }
+    var gecerliSayfa = Math.max(parseInt(sayfaGirdi.value, 10) || 1, 1);
+    var ekSayfa = Math.max(gecerliSayfa - paket.dahilSayfa, 0);
+    if (paketAnahtari === "tanitim") {
+      sayfaNot.textContent = "Tanıtım paketi tek sayfadan oluşur.";
+    } else if (ekSayfa > 0) {
+      sayfaNot.textContent = ekSayfa + " ek sayfa × " + TH.paraFormatla(paket.ekSayfaFiyati) + " olarak fiyata eklenir.";
+    } else {
+      sayfaNot.textContent = "Ek sayfa ücreti yok (" + paket.dahilSayfa + " sayfaya kadar dahil).";
+    }
+    sayfaAzalt.disabled = paketAnahtari === "tanitim" || gecerliSayfa <= 1;
+    sayfaArtir.disabled = paketAnahtari === "tanitim" || gecerliSayfa >= 50;
+  }
+
+  function hesaplaVeGoster() {
+    var girdi = girdiyiOku();
+    if (!Number.isFinite(girdi.sayfaSayisi)) {
+      girdi.sayfaSayisi = 1;
+    }
+    var hesap;
+    try {
+      hesap = TH.teklifHesapla(girdi);
+    } catch (hata) {
+      console.error(hata);
+      return;
+    }
+    sonHesap = hesap;
+
+    kalemler.innerHTML = "";
+    hesap.kalemler.forEach(function (kalem) {
+      var li = document.createElement("li");
+      if (kalem.kod.indexOf("ek:") === 0 || kalem.kod === "ek-sayfa" || kalem.kod === "aciliyet") {
+        li.className = "alt-kalem";
+      }
+      var ad = document.createElement("span");
+      ad.textContent = kalem.ad;
+      var tutar = document.createElement("span");
+      tutar.textContent = TH.paraFormatla(kalem.tutar);
+      li.appendChild(ad);
+      li.appendChild(tutar);
+      kalemler.appendChild(li);
+    });
+
+    araToplamEl.textContent = TH.paraFormatla(hesap.araToplam);
+    kdvEl.textContent = TH.paraFormatla(hesap.kdv);
+    genelToplamEl.textContent = TH.paraFormatla(hesap.genelToplam);
+    sureEl.textContent = hesap.tahminiGun + " iş günü";
+    revizyonEl.textContent = "Pakete dahil revizyon hakkı: " + hesap.revizyon + ". Süre, seçilen ek hizmetlere göre değişir.";
+
+    sayfaAlaniniGuncelle(hesap.paket);
+  }
+
+  function sayfaDegeriniAyarla(deger) {
+    var paket = TH.PAKETLER[seciliPaket()];
+    var yeni = Math.min(Math.max(deger, 1), 50);
+    sayfaGirdi.value = String(yeni);
+    var ekSayfa = Math.max(yeni - paket.dahilSayfa, 0);
+    if (seciliPaket() !== "tanitim") {
+      sayfaNot.textContent = ekSayfa > 0
+        ? ekSayfa + " ek sayfa × " + TH.paraFormatla(paket.ekSayfaFiyati) + " olarak fiyata eklenir."
+        : "Ek sayfa ücreti yok (" + paket.dahilSayfa + " sayfaya kadar dahil).";
+    }
+    hesaplaVeGoster();
+  }
+
+  paketKartlariniKur();
+  hizmetKartlariniKur();
+  aciliyetKartlariniKur();
+  teklifNoEl.textContent = teklifNumarasiUret();
+
+  form.addEventListener("change", function (olay) {
+    if (olay.target && olay.target.name === "paket") {
+      var paket = TH.PAKETLER[olay.target.value];
+      if (olay.target.value !== "tanitim" && (!Number.isFinite(Number(sayfaGirdi.value)) || Number(sayfaGirdi.value) < 1)) {
+        sayfaGirdi.value = String(paket.dahilSayfa);
+      }
+      sayfaAlaniniGuncelle(olay.target.value);
+    }
+    hesaplaVeGoster();
+  });
+
+  sayfaGirdi.addEventListener("input", function () {
+    var deger = parseInt(sayfaGirdi.value, 10);
+    if (seciliPaket() !== "tanitim") {
+      sayfaAlaniniGuncelle(seciliPaket());
+    }
+    hesaplaVeGoster();
+    if (Number.isFinite(deger)) {
+      sayfaAlaniniGuncelle(seciliPaket());
+    }
+  });
+
+  sayfaGirdi.addEventListener("blur", function () {
+    var deger = parseInt(sayfaGirdi.value, 10);
+    if (!Number.isFinite(deger) || deger < 1) deger = 1;
+    sayfaGirdi.value = String(Math.min(deger, 50));
+    sayfaAlaniniGuncelle(seciliPaket());
+    hesaplaVeGoster();
+  });
+
+  sayfaAzalt.addEventListener("click", function () {
+    var mevcut = parseInt(sayfaGirdi.value, 10) || 1;
+    if (mevcut > 1) sayfaDegeriniAyarla(mevcut - 1);
+  });
+
+  sayfaArtir.addEventListener("click", function () {
+    var mevcut = parseInt(sayfaGirdi.value, 10) || 1;
+    if (mevcut < 50) sayfaDegeriniAyarla(mevcut + 1);
+  });
+
+  kopyalaBtn.addEventListener("click", function () {
+    if (!sonHesap) return;
+    var musteri = musteriGirdi.value.trim();
+    var metin = TH.teklifMetniOlustur(sonHesap, musteri);
+    var eskiEtiket = kopyalaBtn.textContent;
+
+    function basarili() {
+      kopyalaBtn.textContent = "Kopyalandı ✓";
+      setTimeout(function () { kopyalaBtn.textContent = eskiEtiket; }, 1800);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(metin).then(basarili).catch(function () {
+        yedekKopyala(metin, basarili);
+      });
+    } else {
+      yedekKopyala(metin, basarili);
+    }
+  });
+
+  function yedekKopyala(metin, basarili) {
+    var alan = document.createElement("textarea");
+    alan.value = metin;
+    alan.setAttribute("readonly", "");
+    alan.style.position = "fixed";
+    alan.style.opacity = "0";
+    document.body.appendChild(alan);
+    alan.select();
+    try {
+      document.execCommand("copy");
+      basarili();
+    } catch (hata) {
+      window.prompt("Teklif metnini kopyalayın:", metin);
+    }
+    document.body.removeChild(alan);
+  }
+
+  yazdirBtn.addEventListener("click", function () {
+    window.print();
+  });
+
+  hesaplaVeGoster();
+})();
+</script>
+</body>
+</html>
